@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using osu.Framework.Allocation;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Shapes;
 using osu.Game.Rulesets.Objects.Drawables;
 using osuTK;
 
@@ -20,12 +22,31 @@ namespace osu.Game.Rulesets.Breve.Objects.Drawables
         private const double page_start_fade_duration = 150;
 
         private BreveInputManager? inputManager;
+        private Box chordLine = null!;
+
+        /// <summary>
+        /// How opaque the chord line is until the note is judged, or 0 when there's none.
+        /// </summary>
+        private float chordLineAlpha;
 
         // Pooled drawables are created without a hit object, which the base constructor allows despite its non-nullable annotation.
         protected DrawableBreveHitObject(BreveHitObject? hitObject)
             : base(hitObject!)
         {
             Origin = Anchor.Centre;
+        }
+
+        [BackgroundDependencyLoader]
+        private void load()
+        {
+            AddInternal(chordLine = new Box
+            {
+                Anchor = Anchor.Centre,
+                Origin = Anchor.CentreLeft,
+                Height = 2.5f,
+                Blending = BlendingParameters.Additive,
+                Alpha = 0,
+            });
         }
 
         protected override double InitialLifetimeOffset => HitObject.TimePreempt;
@@ -65,13 +86,40 @@ namespace osu.Game.Rulesets.Breve.Objects.Drawables
 
             Position = HitObject.Position;
             Size = new Vector2(HitObject.Diameter);
+
+            if (HitObject.DoublePartnerX is float partnerX)
+            {
+                float deltaX = partnerX - HitObject.X;
+                float radius = HitObject.Diameter / 2;
+                float span = Math.Abs(deltaX) - 2 * radius;
+
+                if (span > 0)
+                {
+                    chordLine.X = Math.Sign(deltaX) * radius;
+                    chordLine.Width = span;
+                    chordLine.Rotation = deltaX >= 0 ? 0 : 180;
+                    chordLineAlpha = 0.45f;
+                }
+                else
+                    chordLineAlpha = 0;
+            }
+            else
+                chordLineAlpha = 0;
+
+            chordLine.Alpha = chordLineAlpha;
         }
 
         protected override void Update()
         {
             base.Update();
 
-            ApplyColour(ColourFor(HitObject.OnUpwardPage, HitObject.PageStartTime));
+            Colour4 colour = ColourFor(HitObject.OnUpwardPage, HitObject.PageStartTime);
+            chordLine.Colour = colour;
+
+            // Shown again after seeking back before the note was judged, as in a replay.
+            chordLine.Alpha = Judged ? 0 : chordLineAlpha;
+
+            ApplyColour(colour);
         }
 
         /// <summary>

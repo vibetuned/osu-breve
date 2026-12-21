@@ -3,15 +3,13 @@ using NUnit.Framework;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Testing;
 using osu.Framework.Utils;
-using osu.Game.Rulesets.Breve.Mods;
 using osu.Game.Rulesets.Breve.UI;
-using osu.Game.Rulesets.Mods;
 using osu.Game.Tests.Visual;
 
 namespace osu.Game.Rulesets.Breve.Tests
 {
     /// <summary>
-    /// Watch autoplay with the Border Lines mod, which shows dotted lines where the scan line turns around.
+    /// Watch autoplay with the dotted lines where the scan line turns around, which show unless they're turned off in osu!breve's settings.
     /// </summary>
     public partial class TestSceneBreveBorderLines : PlayerTestScene
     {
@@ -20,16 +18,14 @@ namespace osu.Game.Rulesets.Breve.Tests
         protected override bool Autoplay => true;
 
         [Test]
-        public void TestNoBorderLinesWithoutTheMod()
+        public void TestBorderLinesShownByDefault()
         {
-            AddAssert("border lines hidden", () => !Player.DrawableRuleset.ChildrenOfType<BorderLines>().Single().IsPresent);
+            AddAssert("border lines shown by default", () => Player.DrawableRuleset.ChildrenOfType<BorderLines>().Single().IsPresent);
         }
 
         [Test]
         public void TestBorderLinesMarkWhereTheScanLineTurns()
         {
-            loadWithBorderLines();
-
             // The lines move out briefly when the scan line turns around on them, so this waits until both are at rest.
             AddUntilStep("one at the top of the sweeps and one at the bottom", () =>
                 Precision.AlmostEquals(topLine.Y, BrevePlayfield.ScanLineY(1)) && Precision.AlmostEquals(bottomLine.Y, BrevePlayfield.ScanLineY(0)));
@@ -40,8 +36,6 @@ namespace osu.Game.Rulesets.Breve.Tests
         {
             float topDrift = 0;
             float bottomDrift = 0;
-
-            loadWithBorderLines();
 
             AddStep("note where the dots are", () =>
             {
@@ -58,8 +52,6 @@ namespace osu.Game.Rulesets.Breve.Tests
             bool topBumped = false;
             bool bottomBumped = false;
 
-            loadWithBorderLines();
-
             // A bump is over in a fifth of a second, quicker than test steps run, so it's watched for on every frame.
             AddStep("watch for bumps", () =>
             {
@@ -74,8 +66,6 @@ namespace osu.Game.Rulesets.Breve.Tests
         [Test]
         public void TestBorderLinesSpanTheScreen()
         {
-            loadWithBorderLines();
-
             AddUntilStep("as wide as the screen, and dotted all the way", () =>
             {
                 var screen = Player.DrawableRuleset.ScreenSpaceDrawQuad;
@@ -103,11 +93,5 @@ namespace osu.Game.Rulesets.Breve.Tests
         private BorderLines.DottedLine topLine => dottedLines.MinBy(l => l.Y)!;
 
         private BorderLines.DottedLine bottomLine => dottedLines.MaxBy(l => l.Y)!;
-
-        private void loadWithBorderLines()
-        {
-            AddStep("load with border lines", () => LoadPlayer(new Mod[] { new BreveModBorderLines() }));
-            AddUntilStep("wait for player", () => Player.IsLoaded);
-        }
     }
 }

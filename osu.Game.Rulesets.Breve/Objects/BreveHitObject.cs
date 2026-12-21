@@ -43,6 +43,11 @@ namespace osu.Game.Rulesets.Breve.Objects
         public double PageStartTime { get; set; }
 
         /// <summary>
+        /// The x position of this note's partner when it is the partner of a double, so a connecting chord bar can be drawn between them.
+        /// </summary>
+        public float? DoublePartnerX { get; set; }
+
+        /// <summary>
         /// The lane the object is in, counting from the left. Its x position is given by <see cref="XInLane"/>.
         /// </summary>
         public int Lane { get; set; }

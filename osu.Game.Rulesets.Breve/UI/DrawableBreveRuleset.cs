@@ -14,6 +14,23 @@ namespace osu.Game.Rulesets.Breve.UI
 {
     public partial class DrawableBreveRuleset : DrawableRuleset<BreveHitObject>
     {
+        private double targetPageDuration = PageTiming.TARGET_PAGE_DURATION;
+
+        /// <summary>
+        /// The target sweep duration used by the scan line and border lines.
+        /// </summary>
+        public double TargetPageDuration
+        {
+            get => targetPageDuration;
+            set
+            {
+                targetPageDuration = value;
+
+                if (Playfield is BrevePlayfield brevePlayfield)
+                    brevePlayfield.PageTiming = new PageTiming(Beatmap.ControlPointInfo, value);
+            }
+        }
+
         public DrawableBreveRuleset(BreveRuleset ruleset, IBeatmap beatmap, IReadOnlyList<Mod>? mods = null)
             : base(ruleset, beatmap, mods)
         {
@@ -21,7 +38,7 @@ namespace osu.Game.Rulesets.Breve.UI
 
         public override PlayfieldAdjustmentContainer CreatePlayfieldAdjustmentContainer() => new BrevePlayfieldAdjustmentContainer();
 
-        protected override Playfield CreatePlayfield() => new BrevePlayfield(new PageTiming(Beatmap.ControlPointInfo));
+        protected override Playfield CreatePlayfield() => new BrevePlayfield(new PageTiming(Beatmap.ControlPointInfo, targetPageDuration));
 
         protected override ReplayInputHandler CreateReplayInputHandler(Replay replay) => new BreveFramedReplayInputHandler(replay);
 

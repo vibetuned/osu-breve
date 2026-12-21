@@ -23,6 +23,11 @@ namespace osu.Game.Rulesets.Breve.Objects.Drawables
         private const double release_leniency = 150;
 
         /// <summary>
+        /// How long a held input can drop before the hold fails, so a brief finger slip or re-grab doesn't kill a long hold.
+        /// </summary>
+        private const double drop_grace = 90;
+
+        /// <summary>
         /// How much larger than the note the area that accepts taps is.
         /// </summary>
         private const float hit_area_scale = 1.25f;
@@ -52,8 +57,20 @@ namespace osu.Game.Rulesets.Breve.Objects.Drawables
         /// </summary>
         private HitResult? pressResult;
 
-        private Container<Box> bodyParts = null!;
-        private Circle endCap = null!;
+        /// <summary>
+        /// When the press that started the hold came, so that seeking back before it, as in a replay, forgets it.
+        /// </summary>
+        private double pressTime;
+
+        /// <summary>
+        /// When the held input was dropped, if it is currently within <see cref="drop_grace"/>.
+        /// </summary>
+        private double? releasedAt;
+
+        private Container<Container> bodyParts = null!;
+        private Container endCap = null!;
+        private Circle holdSpark = null!;
+        private Container head = null!;
         private Circle fill = null!;
         private CircularContainer ring = null!;
         private CircularContainer holdingRing = null!;
@@ -61,6 +78,11 @@ namespace osu.Game.Rulesets.Breve.Objects.Drawables
         private PausableSkinnableSound pressSamples = null!;
 
         public override bool HandlePositionalInput => true;
+
+        /// <summary>
+        /// How opaque the head is: the note itself, without its body, release bar or the rings showing it's held.
+        /// </summary>
+        public float HeadAlpha => head.Alpha;
 
         public DrawableHold()
             : this(null)
@@ -78,38 +100,63 @@ namespace osu.Game.Rulesets.Breve.Objects.Drawables
             AddRangeInternal(new Drawable[]
             {
                 // Positioned relative to the head's centre.
-                bodyParts = new Container<Box>
+                bodyParts = new Container<Container>
                 {
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
                 },
-                endCap = new Circle
+                endCap = new Container
                 {
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
+                    Height = 7,
+                    Masking = true,
+                    CornerRadius = 3.5f,
+                    Child = new Box
+                    {
+                        RelativeSizeAxes = Axes.Both,
+                        Colour = Colour4.White,
+                    },
                 },
-                fill = new Circle
+                holdSpark = new Circle
+                {
+                    Anchor = Anchor.Centre,
+                    Origin = Anchor.Centre,
+                    Blending = BlendingParameters.Additive,
+                    Alpha = 0,
+                },
+                // The head, which Hidden fades out on its own (see FadeOutHead).
+                head = new Container
                 {
                     RelativeSizeAxes = Axes.Both,
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
-                    Alpha = 0.6f,
-                },
-                ring = createRing(5),
-                // A white ring and dot in the middle of the head, like a target, which taps don't have.
-                createRing(3).With(r =>
-                {
-                    r.Anchor = Anchor.Centre;
-                    r.Origin = Anchor.Centre;
-                    r.Size = new Vector2(0.6f);
-                    r.BorderColour = Colour4.White;
-                }),
-                new Circle
-                {
-                    RelativeSizeAxes = Axes.Both,
-                    Anchor = Anchor.Centre,
-                    Origin = Anchor.Centre,
-                    Size = new Vector2(0.25f),
+                    Children = new Drawable[]
+                    {
+                        fill = new Circle
+                        {
+                            RelativeSizeAxes = Axes.Both,
+                            Anchor = Anchor.Centre,
+                            Origin = Anchor.Centre,
+                            Alpha = 0.6f,
+                        },
+                        ring = createRing(5),
+                        // A white ring and dot in the middle of the head, like a target, which taps don't have.
+                        createRing(3).With(r =>
+                        {
+                            r.Anchor = Anchor.Centre;
+                            r.Origin = Anchor.Centre;
+                            r.Size = new Vector2(0.6f);
+                            r.BorderColour = Colour4.White;
+                        }),
+                        new Circle
+                        {
+                            RelativeSizeAxes = Axes.Both,
+                            Anchor = Anchor.Centre,
+                            Origin = Anchor.Centre,
+                            Size = new Vector2(0.25f),
+                        },
+                    },
                 },
                 // While the hold is held, a ring around the head fills up as it goes, and is full when the hold ends.
                 holdingRing = createRing(3).With(r =>
@@ -137,25 +184,44 @@ namespace osu.Game.Rulesets.Breve.Objects.Drawables
             base.OnApply();
 
             pressResult = null;
+            releasedAt = null;
             pressSamples.Samples = HitObject.PressSamples.Cast<ISampleInfo>().ToArray();
 
-            // The body has a part for each sweep of the hold, covering where the scan line travels on it, and a cap where the hold ends.
+            // The body has a part for each sweep of the hold, covering where the scan line travels on it, and a crisp release bar where the hold ends.
             float bodyWidth = HitObject.Diameter * body_width_proportion;
 
             bodyParts.Clear();
 
             foreach (var _ in HitObject.Segments)
             {
-                bodyParts.Add(new Box
+                bodyParts.Add(new Container
                 {
                     Anchor = Anchor.Centre,
                     Origin = Anchor.TopCentre,
                     Width = bodyWidth,
+                    Masking = true,
+                    CornerRadius = MathF.Min(bodyWidth / 4, 8),
+                    Children = new Drawable[]
+                    {
+                        new Box { RelativeSizeAxes = Axes.Both },
+                        new Box
+                        {
+                            Anchor = Anchor.Centre,
+                            Origin = Anchor.Centre,
+                            RelativeSizeAxes = Axes.Y,
+                            Width = 3,
+                            Colour = Colour4.White,
+                            Blending = BlendingParameters.Additive,
+                            Alpha = 0.45f,
+                        },
+                    },
                 });
             }
 
-            endCap.Size = new Vector2(bodyWidth * 1.6f);
+            endCap.Width = bodyWidth * 1.35f;
             endCap.Y = HitObject.Segments[^1].ToY - HitObject.Y;
+            holdSpark.Size = new Vector2(bodyWidth * 1.15f);
+            holdSpark.Alpha = 0;
         }
 
         protected override void OnFree()
@@ -176,7 +242,15 @@ namespace osu.Game.Rulesets.Breve.Objects.Drawables
         {
             base.Update();
 
+            // Seeking back before the press that started the hold undoes it, so the hold can be started again.
+            if (pressResult != null && !Judged && Time.Current < pressTime)
+            {
+                pressResult = null;
+                releasedAt = null;
+            }
+
             bool holding = pressResult != null && !Judged;
+            bool sparkVisible = false;
 
             holdingRing.Alpha = holding ? 1 : 0;
             progressRing.Alpha = holding ? 1 : 0;
@@ -202,12 +276,58 @@ namespace osu.Game.Rulesets.Breve.Objects.Drawables
                 part.Alpha = visible ? holding ? held_body_alpha : body_alpha : 0;
                 part.Colour = ColourFor(segment.OnUpwardPage, segment.PageStartTime);
 
+                if (holding && Time.Current >= partStartTime && Time.Current <= partEndTime)
+                {
+                    float pulse = 0.85f + 0.25f * MathF.Sin((float)(Time.Current / 60));
+                    holdSpark.Y = fromY - HitObject.Y;
+                    holdSpark.Colour = part.Colour;
+                    holdSpark.Scale = new Vector2(pulse);
+                    holdSpark.Alpha = 0.6f;
+                    sparkVisible = true;
+                }
+
                 if (i == bodyParts.Count - 1)
                 {
                     endCap.Alpha = visible ? 1 : 0;
                     endCap.Colour = part.Colour;
                 }
             }
+
+            if (!sparkVisible)
+                holdSpark.Alpha = 0;
+        }
+
+        /// <summary>
+        /// Fades out the head alone, leaving the body, the release bar and the rings showing it's held, for Hidden:
+        /// the parts of a hold that goes on into later sweeps only show up once the head has passed.
+        /// </summary>
+        public void FadeOutHead(double startTime, double duration)
+        {
+            using (head.BeginAbsoluteSequence(startTime))
+                head.FadeOut(duration);
+        }
+
+        /// <summary>
+        /// Retrieves where on the playfield the scan line is on the hold at a time, from its head to its release bar.
+        /// </summary>
+        public Vector2 ScanPositionAt(double time)
+        {
+            var segments = HitObject.Segments;
+
+            for (int i = 0; i < segments.Count; i++)
+            {
+                var segment = segments[i];
+                double partStartTime = Math.Max(HitObject.StartTime, segment.PageStartTime);
+                double partEndTime = Math.Min(HitObject.EndTime, segment.PageEndTime);
+
+                if (time >= partEndTime && i < segments.Count - 1)
+                    continue;
+
+                float swept = partEndTime > partStartTime ? (float)Math.Clamp((time - partStartTime) / (partEndTime - partStartTime), 0, 1) : 1;
+                return new Vector2(HitObject.X, segment.FromY + (segment.ToY - segment.FromY) * swept);
+            }
+
+            return HitObject.Position;
         }
 
         protected override void ApplyColour(Colour4 colour)
@@ -270,15 +390,36 @@ namespace osu.Game.Rulesets.Breve.Objects.Drawables
                 }
 
                 pressResult = result;
+                pressTime = Time.Current;
                 pressSamples.Play();
                 return;
             }
 
-            // Once started, the hold takes the result of the press that started it if it is kept until the end, and misses if it is let go of too early.
+            // Once started, the hold takes the result of the press that started it if it is kept until the end,
+            // allowing a brief re-grab grace window for accidental slips before missing.
+            if (releasedAt != null && Time.Current < releasedAt.Value)
+                releasedAt = null;
+
             if (timeOffset >= 0)
+            {
                 ApplyResult(pressResult.Value);
-            else if (!IsHeld)
-                ApplyResult(timeOffset >= -release_leniency ? pressResult.Value : HitResult.Miss);
+                return;
+            }
+
+            if (IsHeld)
+            {
+                releasedAt = null;
+                return;
+            }
+
+            releasedAt ??= Time.Current;
+
+            // Let go of close enough to the end, it counts as kept until the end. Let go of earlier, it misses unless held again within the grace:
+            // it's when it was let go of that counts, not how close to the end the grace runs.
+            if (releasedAt.Value - HitObject.EndTime >= -release_leniency)
+                ApplyResult(pressResult.Value);
+            else if (Time.Current - releasedAt.Value > drop_grace)
+                ApplyResult(HitResult.Miss);
         }
 
         public override bool ReceivePositionalInputAt(Vector2 screenSpacePos)

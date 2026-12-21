@@ -79,9 +79,15 @@ namespace osu.Game.Rulesets.Breve.Showcase
             frameworkConfig.SetValue(FrameworkSetting.Locale, "en");
         }
 
+        // The test scene would draw osu!'s cursor wherever the mouse is over the window, which isn't part of the gameplay being captured.
+        protected override bool DisplayCursorForManualInput => false;
+
         protected override void LoadComplete()
         {
             base.LoadComplete();
+
+            // Nor is the ring that marks where the test's own mouse is, in the corner when the mouse isn't over the window.
+            InputManager.ShowVisualCursorGuide = false;
 
             // The test scene keeps a list of its steps on the left, which isn't part of the gameplay being captured.
             foreach (var part in ((Container)InternalChild).Children)

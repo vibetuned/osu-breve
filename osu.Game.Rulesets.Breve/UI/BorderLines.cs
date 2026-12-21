@@ -25,9 +25,15 @@ namespace osu.Game.Rulesets.Breve.UI
 
         private const float resting_alpha = 0.5f;
 
-        private readonly PageTiming pageTiming;
+        private PageTiming pageTiming;
         private readonly DottedLine top;
         private readonly DottedLine bottom;
+
+        public PageTiming PageTiming
+        {
+            get => pageTiming;
+            set => pageTiming = value;
+        }
 
         public BorderLines(PageTiming pageTiming)
         {

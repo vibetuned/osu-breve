@@ -82,7 +82,7 @@ osu-breve/
 │   │   ├── BrevePlayfield.cs                 The playfield: its lanes, and where the scan line is during a page
 │   │   ├── BrevePlayfieldAdjustmentContainer.cs   Scales the playfield to fit the screen
 │   │   ├── ScanLine.cs                       The glowing line sweeping across the screen
-│   │   ├── BorderLines.cs                    Dotted lines where the scan line turns around, for the Border Lines mod
+│   │   ├── BorderLines.cs                    Dotted lines where the scan line turns around
 │   │   ├── LaneActivity.cs                   When each lane was last in use, for flicks
 │   │   ├── ScreenWideBand.cs                 Stretches the scan line and border lines to the edges of the screen
 │   │   └── TouchLaneMapper.cs                Turns fingers on a touchscreen into lane presses
@@ -96,7 +96,7 @@ osu-breve/
 │   │   └── Skills/
 │   │       ├── Tapping.cs                    How densely notes have to be pressed
 │   │       └── Movement.cs                   How far and how fast hands move across the lanes
-│   ├── Mods/                                 No Fail, Half Time, Double Time, Expert, Flicks, Autoplay and Border Lines
+│   ├── Mods/                                 No Fail, Half Time, Double Time, Hidden, Expert, Flicks, Sweep Speed and Autoplay
 │   └── Replays/
 │       ├── BreveAutoGenerator.cs             Autoplay's perfect play
 │       ├── BreveReplayFrame.cs               How presses are stored in replays
@@ -135,13 +135,13 @@ osu-breve/
 
 ## Remaking the media
 
-The GIFs, video and screenshots in [media](media) are made by [scripts/make-media.sh](scripts/make-media.sh). It plays the showcase beatmap with autoplay in a window, on its own and with each of osu!breve's mods, captures every frame at 60 fps, and turns the frames into the video, the GIFs and the screenshots. Run it again after changing how osu!breve looks. It takes a few minutes, and needs [ffmpeg](https://ffmpeg.org) and [ImageMagick](https://imagemagick.org).
+The GIFs, video and screenshots in [media](media) are made by [scripts/make-media.sh](scripts/make-media.sh). It plays the showcase beatmap with autoplay in a window, on its own and with Expert and Flicks, captures every frame at 60 fps, and turns the frames into the video, the GIFs and the screenshots. Run it again after changing how osu!breve looks. It takes a few minutes, and needs [ffmpeg](https://ffmpeg.org) and [ImageMagick](https://imagemagick.org).
 
 To check a change without remaking everything, capture a stretch of the showcase, with times in milliseconds, and optionally mods by their acronyms:
 
 ```sh
 dotnet run --project osu.Game.Rulesets.Breve.Showcase -- frames 7000 8000
-dotnet run --project osu.Game.Rulesets.Breve.Showcase -- frames 20300 24200 FK,BL
+dotnet run --project osu.Game.Rulesets.Breve.Showcase -- frames 20300 24200 EX,FK
 ```
 
 ## Releasing

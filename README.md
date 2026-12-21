@@ -25,6 +25,8 @@ It has no beatmaps of its own. Every osu! beatmap you have can be played in osu!
 
 Notes for the line's next sweep show up early, greyed out, so you can read ahead.
 
+Dotted lines across the screen mark where the scan line turns around, as in Cytus II. The dots drift with the music, and each line bumps as the scan line turns on it. They can be turned off in osu!'s settings, under osu!breve.
+
 ## Mods
 
 ### Expert (EX)
@@ -43,13 +45,13 @@ Turns short sliders into flicks: those under a beat, or under half a beat with E
 
 *[Watch it in 1080p at 60 fps.](media/mod-flicks.mp4)*
 
-### Border Lines (BL)
+### Hidden (HD)
 
-Shows dotted lines across the screen where the scan line turns around, as in Cytus II. The dots drift with the music, and each line bumps as the scan line turns on it.
+Notes fade out as the scan line nears them, so they have to be read ahead. A hold's head fades, but its body and release bar stay, so you can still see where to let go.
 
-![The border lines drifting and bumping](media/mod-border-lines.gif)
+### Sweep Speed (SP)
 
-*[Watch it in 1080p at 60 fps.](media/mod-border-lines.mp4)*
+Sets how long each sweep of the scan line aims to last, from 1 to 2.4 seconds, rather than 1.8. Sweeps still last a beat, half a measure or whole measures, whichever comes nearest, so the scan line stays in time with the music.
 
 osu!breve also has osu!'s No Fail, Half Time, Double Time and Autoplay mods.
 
@@ -63,6 +65,10 @@ osu!breve also has osu!'s No Fail, Half Time, Double Time and Autoplay mods.
 | **Mouse** | Point at a note and click either button. |
 
 Keyboard and MIDI bindings can be changed in osu!'s settings, under osu!breve's key bindings.
+
+Playing with the keyboard or MIDI, faint rails mark the lanes, and a lane lights up while its key is held. They go away as soon as the screen is touched.
+
+Letting go of a hold for a moment, less than a tenth of a second, doesn't break it, as long as it's held again.
 
 ## Installing
 

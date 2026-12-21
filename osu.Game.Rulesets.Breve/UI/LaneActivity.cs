@@ -22,6 +22,11 @@ namespace osu.Game.Rulesets.Breve.UI
         /// </summary>
         public double LastUsed(int lane) => held[lane] ? Time.Current : lastReleased[lane];
 
+        /// <summary>
+        /// Whether a lane's key is held or a finger is on it, whether or not a note took the press.
+        /// </summary>
+        public bool IsHeld(int lane) => held[lane];
+
         public bool OnPressed(KeyBindingPressEvent<BreveAction> e)
         {
             if (laneOf(e.Action) is int lane)

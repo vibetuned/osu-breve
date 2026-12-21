@@ -22,7 +22,7 @@ namespace osu.Game.Rulesets.Breve.Beatmaps
 
         private readonly List<Section> sections = new List<Section>();
 
-        public PageTiming(ControlPointInfo controlPointInfo)
+        public PageTiming(ControlPointInfo controlPointInfo, double targetPageDuration = TARGET_PAGE_DURATION)
         {
             IReadOnlyList<TimingControlPoint> timingPoints = controlPointInfo.TimingPoints.Count > 0
                 ? controlPointInfo.TimingPoints
@@ -32,7 +32,7 @@ namespace osu.Game.Rulesets.Breve.Beatmaps
 
             for (int i = 0; i < timingPoints.Count; i++)
             {
-                double pageDuration = ChoosePageDuration(timingPoints[i].BeatLength, timingPoints[i].TimeSignature.Numerator);
+                double pageDuration = ChoosePageDuration(timingPoints[i].BeatLength, timingPoints[i].TimeSignature.Numerator, targetPageDuration);
 
                 // A timing point that is replaced again within half a page doesn't get pages of its own. Its time is absorbed into the previous section instead.
                 if (i < timingPoints.Count - 1 && timingPoints[i + 1].Time - timingPoints[i].Time < pageDuration / 2)
@@ -130,8 +130,9 @@ namespace osu.Game.Rulesets.Breve.Beatmaps
         /// </summary>
         /// <param name="beatLength">The length of one beat, in milliseconds.</param>
         /// <param name="beatsPerMeasure">The number of beats in a measure.</param>
+        /// <param name="targetPageDuration">The target duration of a page, in milliseconds.</param>
         /// <returns>The duration of a page, in milliseconds.</returns>
-        public static double ChoosePageDuration(double beatLength, int beatsPerMeasure)
+        public static double ChoosePageDuration(double beatLength, int beatsPerMeasure, double targetPageDuration = TARGET_PAGE_DURATION)
         {
             var beatsPerPage = new List<int> { 1 };
 
@@ -143,7 +144,7 @@ namespace osu.Game.Rulesets.Breve.Beatmaps
 
             // Compare ratios rather than differences, so that a page twice as long as the target is as far off as one half as long.
             return beatsPerPage.Select(beats => beats * beatLength)
-                               .MinBy(duration => Math.Abs(Math.Log(duration / TARGET_PAGE_DURATION)));
+                               .MinBy(duration => Math.Abs(Math.Log(duration / targetPageDuration)));
         }
 
         /// <summary>

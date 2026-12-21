@@ -86,6 +86,11 @@ namespace osu.Game.Rulesets.Breve.Beatmaps
         public bool Flicks { get; set; }
 
         /// <summary>
+        /// The target duration of each scan-line sweep, in milliseconds.
+        /// </summary>
+        public double TargetPageDuration { get; set; } = PageTiming.TARGET_PAGE_DURATION;
+
+        /// <summary>
         /// How many beats a slider or spinner has to last to become a hold.
         /// </summary>
         private double minHoldBeats => Expert ? 1 : 1.25;
@@ -106,7 +111,7 @@ namespace osu.Game.Rulesets.Breve.Beatmaps
         {
             // This is a copy of the source beatmap's timing points (see BeatmapConverter.Convert), which the converted beatmap and so the playfield's scan line also use.
             MeterDetection.CorrectTimeSignatures(original.ControlPointInfo, original.HitObjects);
-            pageTiming = new PageTiming(original.ControlPointInfo);
+            pageTiming = new PageTiming(original.ControlPointInfo, TargetPageDuration);
 
             // Sized like osu!'s hit circles, which works out larger than lanes are wide. Neighbouring lanes' notes are kept apart by moveClashingNotes.
             noteScale = LegacyRulesetExtensions.CalculateScaleFromCircleSize(original.Difficulty.CircleSize, true);
@@ -536,6 +541,7 @@ namespace osu.Game.Rulesets.Breve.Beatmaps
                 _ => new Tap(),
             };
 
+            partner.DoublePartnerX = note.X;
             return place(partner, note.StartTime, lane);
         }
 

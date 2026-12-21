@@ -29,8 +29,14 @@ namespace osu.Game.Rulesets.Breve.UI
         /// </summary>
         private const float glow_alpha = 0.25f;
 
-        private readonly PageTiming pageTiming;
+        private PageTiming pageTiming;
         private readonly ScreenWideBand line;
+
+        public PageTiming PageTiming
+        {
+            get => pageTiming;
+            set => pageTiming = value;
+        }
 
         public ScanLine(PageTiming pageTiming)
         {

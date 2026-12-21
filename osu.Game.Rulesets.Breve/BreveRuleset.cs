@@ -4,11 +4,15 @@ using osu.Framework.Graphics;
 using osu.Framework.Input.Bindings;
 using osu.Framework.Localisation;
 using osu.Game.Beatmaps;
+using osu.Game.Configuration;
+using osu.Game.Overlays.Settings;
 using osu.Game.Rulesets.Breve.Beatmaps;
+using osu.Game.Rulesets.Breve.Configuration;
 using osu.Game.Rulesets.Breve.Difficulty;
 using osu.Game.Rulesets.Breve.Mods;
 using osu.Game.Rulesets.Breve.Replays;
 using osu.Game.Rulesets.Breve.UI;
+using osu.Game.Rulesets.Configuration;
 using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Replays.Types;
@@ -51,6 +55,10 @@ namespace osu.Game.Rulesets.Breve
 
         public override IConvertibleReplayFrame CreateConvertibleReplayFrame() => new BreveReplayFrame();
 
+        public override IRulesetConfigManager CreateConfig(SettingsStore? settings) => new BreveRulesetConfigManager(settings, RulesetInfo);
+
+        public override RulesetSettingsSubsection CreateSettings() => new BreveSettingsSubsection(this);
+
         public override IEnumerable<Mod> GetModsFor(ModType type)
         {
             switch (type)
@@ -59,13 +67,13 @@ namespace osu.Game.Rulesets.Breve
                     return new Mod[] { new BreveModNoFail(), new BreveModHalfTime() };
 
                 case ModType.DifficultyIncrease:
-                    return new Mod[] { new BreveModDoubleTime(), new BreveModExpert(), new BreveModFlicks() };
+                    return new Mod[] { new BreveModDoubleTime(), new BreveModHidden(), new BreveModExpert(), new BreveModFlicks() };
+
+                case ModType.Conversion:
+                    return new Mod[] { new BreveModScanSpeed() };
 
                 case ModType.Automation:
                     return new Mod[] { new BreveModAutoplay() };
-
-                case ModType.Fun:
-                    return new Mod[] { new BreveModBorderLines() };
 
                 default:
                     return Array.Empty<Mod>();

@@ -7,7 +7,7 @@ artifacts/
 /frames/
 
 # Points osu!breve at a local osu! checkout (see BundleBreve.targets)
-osu.local.props
+osu.local.props*
 
 # Test results
 TestResults/

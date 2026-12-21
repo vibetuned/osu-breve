@@ -17,11 +17,13 @@ namespace osu.Game.Rulesets.Breve.UI
     public partial class TouchLaneMapper : Drawable
     {
         private readonly Dictionary<TouchSource, BreveAction> touchedLanes = new Dictionary<TouchSource, BreveAction>();
+        private readonly System.Action? onTouch;
 
         private BreveInputManager? inputManager;
 
-        public TouchLaneMapper()
+        public TouchLaneMapper(System.Action? onTouch = null)
         {
+            this.onTouch = onTouch;
             RelativeSizeAxes = Axes.Both;
         }
 
@@ -37,6 +39,7 @@ namespace osu.Game.Rulesets.Breve.UI
 
         protected override bool OnTouchDown(TouchDownEvent e)
         {
+            onTouch?.Invoke();
             press(e.Touch.Source, laneActionAt(e.ScreenSpaceTouchDownPosition));
             return true;
         }

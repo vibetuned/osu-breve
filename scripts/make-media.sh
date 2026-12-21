@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Remakes the media in the README: plays the showcase beatmap with autoplay in a window, captures every frame,
-# and turns the frames into media/showcase.mp4, media/showcase.gif, the screenshots, and the captures of each mod.
+# and turns the frames into media/showcase.mp4, media/showcase.gif, the screenshots, and the captures of Expert and Flicks.
 # Needs the .NET 10 SDK, ffmpeg and ImageMagick, and a display for the game's window.
 set -euo pipefail
 
@@ -54,21 +54,18 @@ echo "Capturing the showcase..."
 capture normal
 
 echo "Capturing the mods..."
-# The short sliders at the end of the showcase beatmap, where Expert and Flicks make a difference, and the first sweeps with Border Lines.
+# The short sliders at the end of the showcase beatmap, where Expert and Flicks make a difference.
 # The expert chart is played from the start, like the normal one, so that their combo and score compare.
 capture expert 0 20800 EX
 capture flicks 20300 24200 FK
-capture border-lines 2900 6500 BL
 
 echo "Encoding the videos and GIFs..."
 
 mp4 normal showcase
 mp4 flicks mod-flicks
-mp4 border-lines mod-border-lines
 
 gif normal 800 showcase
 gif flicks 640 mod-flicks
-gif border-lines 640 mod-border-lines
 
 echo "Saving the screenshots..."
 
